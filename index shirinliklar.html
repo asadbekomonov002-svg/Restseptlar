@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Shirin retseptlar</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#fff8f3);--fg:var(--tg-theme-text-color,#2b1d16);--card:var(--tg-theme-secondary-bg-color,#fff);--hint:var(--tg-theme-hint-color,#8a7a70);--btn:var(--tg-theme-button-color,#c2556b);--btnfg:var(--tg-theme-button-text-color,#fff)}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;max-width:600px;margin:auto}
+h1{font-size:22px;margin:0 0 12px}
+input,textarea,select{width:100%;padding:12px;margin:4px 0 10px;border:1px solid var(--hint);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+textarea{min-height:110px}
+button{padding:11px 16px;border:0;border-radius:10px;background:var(--btn);color:var(--btnfg);font:inherit;cursor:pointer}
+button.alt{background:var(--card);color:var(--fg);border:1px solid var(--hint)}
+.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
+.hint{color:var(--hint);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+label.step{display:flex;gap:10px;background:var(--card);border-radius:10px;padding:12px;margin-bottom:8px}
+label.step input{width:20px;height:20px;margin:2px 0;flex:none}
+svg{display:block;width:100%;height:auto}
+.card{display:flex;gap:12px;align-items:center}.card svg{width:84px;flex:none}
+.hero{background:#fdf0e4;border-radius:14px;padding:8px}.hero svg{max-width:300px;margin:auto}
+.ing{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ing div{background:var(--card);border-radius:10px;padding:8px;text-align:center;font-size:13px}.ing svg{background:#fdf0e4;border-radius:8px;margin-bottom:6px}
+label.step{display:block}label.step>svg{max-width:220px;margin:0 auto 8px;background:#fdf0e4;border-radius:10px}label.step div{display:flex;gap:10px}
+label.step input:checked~span{text-decoration:line-through;color:var(--hint)}
+</style>
+</head>
+<body>
+<div id="app">Yuklanmoqda...</div>
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const cloud = tg && tg.initData && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null;
+const call = (fn, ...a) => new Promise((ok, no) => cloud[fn](...a, (e, v) => e ? no(e) : ok(v)));
+const store = {
+  async keys() { return cloud ? call('getKeys') : Object.keys(localStorage); },
+  async get(k) { return cloud ? call('getItem', k) : localStorage.getItem(k); },
+  async set(k, v) { return cloud ? call('setItem', k, v) : localStorage.setItem(k, v); },
+  async del(k) { return cloud ? call('removeItem', k) : localStorage.removeItem(k); }
+};
+const CATS = ['Tortlar', 'Salatlar', 'Shirinliklar', 'Boshqa'];
+// Chizma rasmlar (SVG)
+const INK='#5a3a2e';
+const svg=(b,w=120,h=90)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${b}</svg>`;
+const el=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
+const rc=(x,y,w,h,f,r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const pt=(d,f='none')=>`<path d="${d}" fill="${f}"/>`;
+const dots=(f,a,r=3)=>a.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`).join('');
+const bowl=(f)=>pt('M22 45Q25 80 60 80Q95 80 98 45Z','#8ec5d6')+el(60,45,38,10,f);
+const jar=(f,l)=>rc(38,22,44,58,'#eef6f8',8)+rc(41,40,38,37,f,6)+rc(42,13,36,11,l);
+const can=(f)=>rc(36,22,48,56,'#d7dde2')+el(60,22,24,7,'#eef1f3')+rc(36,36,48,26,f,0);
+const sack=(l)=>pt('M36 30Q28 80 40 82H80Q92 80 84 30Z','#f3e6c8')+pt('M42 30L38 16H82L78 30Z','#e8d5a8')+`<text x="60" y="60" text-anchor="middle" font-size="13" stroke="none" fill="${INK}">${l}</text>`;
+const ING={
+ oq:()=>el(60,52,30,22,'#fff')+el(60,52,16,12,'#eef7ff'),
+ tuxum:()=>el(46,50,18,25,'#fbe9cf')+el(76,56,17,23,'#fff6e6'),
+ un:()=>sack('UN'), shakar:()=>sack('SHAKAR'), kraxmal:()=>sack('KRAXMAL'),
+ yog:()=>pt('M25 45L45 32H95L75 45Z','#ffeaa0')+rc(25,45,50,26,'#ffd966',0)+pt('M75 45L95 32V58L75 71Z','#f2c744'),
+ qaymoq:()=>bowl('#fff'),
+ quyuq:()=>can('#6fa8dc'), sut:()=>pt('M42 34L52 22H68L78 34V80H42Z','#fff')+rc(42,48,36,20,'#9fc5e8',0),
+ kakao:()=>can('#8d5a3b'), suv:()=>pt('M38 20H82L76 82H44Z','#eef8ff')+pt('M41 45H79L76 82H44Z','#a9d8f5'),
+ yongoq:()=>el(45,55,19,17,'#c8965a')+pt('M45 38V72')+el(79,58,16,15,'#d7a86e')+pt('M79 43V73'),
+ bodom:()=>el(46,52,12,22,'#c98b55')+el(75,56,12,22,'#e0b080'),
+ shokolad:()=>rc(32,25,56,48,'#6b3f26')+pt('M51 25V73M69 25V73M32 49H88'),
+ asal:()=>jar('#f4b63a','#a86b1f'), murabbo:()=>jar('#d9455f','#a83248'), sirka:()=>jar('#fff2a8','#8a7a3a'),
+ soda:()=>jar('#fff','#e06666'), vanilin:()=>pt('M30 70C55 60 70 40 90 20L95 26C80 50 62 68 34 76Z','#5b3b28'),
+ limon:()=>el(60,52,28,22,'#ffe14d')+pt('M32 52l-6 0M88 52l6 0'),
+ apelsin:()=>el(60,52,26,26,'#ffa02e')+el(68,24,11,5,'#77b255'),
+ urik:()=>el(46,55,17,19,'#f59b23')+el(76,55,17,19,'#f7ab3f'),
+ mayiz:()=>dots('#6b2f4a',[[40,55],[55,45],[62,62],[78,52],[50,68],[74,68]],8),
+ banan:()=>pt('M25 30Q40 75 95 62Q92 80 60 78Q28 72 20 35Z','#ffe25c'),
+ pishloq:()=>pt('M22 58L90 30V72H22Z','#ffd54a')+dots('#e0a820',[[45,62],[70,52],[76,66]],4),
+ tvorog:()=>bowl('#fffdf0')+dots('#fff',[[45,42],[60,38],[75,43],[55,46]],6),
+ kokos:()=>el(60,55,30,26,'#7a4a2a')+el(60,45,26,11,'#fff'),
+ marmelad:()=>rc(28,45,26,26,'#e8475f')+rc(64,38,26,26,'#f59b23')+rc(48,62,24,20,'#77b255'),
+ jelatin:()=>rc(38,20,44,62,'#ffe7b0')+`<text x="60" y="56" text-anchor="middle" font-size="24" stroke="none" fill="${INK}">J</text>`,
+ tuz:()=>rc(45,35,30,45,'#fff',8)+rc(48,22,24,15,'#bbb')+dots(INK,[[55,28],[65,28]],1.5),
+ mandarin:()=>el(48,55,22,20,'#ff9a2e')+el(80,60,18,16,'#ffae4d'),
+ kefir:()=>jar('#fff','#77b255')
+};
+// Har bir masalliqqa mos rasm (tartib muhim)
+const MATCH=[['tuxum oqi','oq'],['tuxum','tuxum'],['quyultirilgan','quyuq'],['kokos suti','quyuq'],['kokos','kokos'],['kakao','kakao'],['shokolad','shokolad'],['kraxmal','kraxmal'],['kefir','kefir'],['qaymoq','qaymoq'],['smetana','qaymoq'],['margarin','yog'],['sariyog','yog'],['shakar','shakar'],['soda','soda'],['yumshatgich','soda'],['vanil','vanilin'],['yong','yongoq'],['bodom','bodom'],['asal','asal'],['murabbo','murabbo'],['limon','limon'],['apelsin','apelsin'],['mandarin','mandarin'],['quritilgan','urik'],['mayiz','mayiz'],['banan','banan'],['pishloq','pishloq'],['tvorog','tvorog'],['marmelad','marmelad'],['jelatin','jelatin'],['tuz','tuz'],['suv','suv'],['sut','sut'],['un','un']];
+const ingArt=l=>{const s=l.toLowerCase();const m=MATCH.find(([k])=>new RegExp('(^|\\s)'+k).test(s));return m?svg(ING[m[1]]()):''};
+
+const whisk=pt('M88 8L68 38')+pt('M68 38C45 45 45 70 58 68C70 70 80 55 68 38M68 38C58 50 55 62 58 68');
+const spoon=pt('M92 8L68 42')+el(63,49,8,11,'#c9a06a');
+const tray=(x)=>rc(14,68,92,9,'#9aa4ad')+x;
+const layers=(n,c='#f2c879',cr='#fff6e0',y=76,x=26,w=68)=>{let o='';for(let i=0;i<n;i++){o+=rc(x,y-i*13-8,w,8,c,2);if(i<n-1)o+=rc(x,y-i*13-13,w,5,cr,2)}return o};
+const plate=el(60,80,50,7,'#cfd8dc');
+const flame=pt('M46 86q-8-10 4-16q-1 8 5 8q0-12 10-14q-3 10 5 14q8 8-2 12z','#ff9a2e');
+const pot=(f)=>pt('M30 34H90V66Q90 70 84 70H36Q30 70 30 66Z','#b8c2cc')+el(60,34,30,7,f)+pt('M30 42H16M90 42H104');
+const SCENE={
+ whisk:()=>bowl('#fffdf2')+whisk+dots('#fff',[[40,40],[50,34],[78,42]],5),
+ whisky:()=>bowl('#ffd75e')+whisk,
+ whiskc:()=>bowl('#8d5a3b')+whisk,
+ mix:()=>bowl('#f7dfa6')+spoon,
+ mixc:()=>bowl('#9c6644')+spoon,
+ sift:()=>pt('M30 20H90L76 40H44Z','#cfd8dc')+dots('#e8d5a8',[[50,50],[62,56],[70,48],[56,64],[66,68]],2.5)+pt('M30 68Q35 84 60 84Q85 84 90 68Z','#8ec5d6'),
+ knead:()=>rc(12,70,96,10,'#d9b38c')+pt('M28 70Q25 38 60 36Q95 38 92 70Z','#f6dca0')+pt('M45 50Q60 58 75 48'),
+ balls:()=>rc(12,72,96,8,'#d9b38c')+dots('#f6dca0',[[28,60],[52,60],[76,60],[40,40],[64,40],[96,60]],11),
+ roll:()=>rc(8,72,104,8,'#d9b38c')+el(60,65,46,7,'#f6dca0')+rc(30,36,60,18,'#c9955c',9)+pt('M30 45H14M90 45H106'),
+ strips:()=>[20,36,52,68,84].map(x=>rc(x,18,11,58,'#f6dca0',3)).join(''),
+ circle:()=>rc(14,18,92,64,'#fff')+`<circle cx="60" cy="50" r="27" fill="#d9a066" stroke-dasharray="6 4"/>`,
+ oven:()=>rc(20,8,80,74,'#c7ced6',8)+rc(30,30,60,40,'#ffcf7a')+dots('#fff',[[34,19],[48,19],[86,19]],4)+rc(40,52,40,10,'#c9863f')+pt('M36 64H84'),
+ chill:()=>rc(32,6,56,80,'#e6f4fb',8)+pt('M32 34H88M78 16V26M78 42V58')+pt('M55 48V72M44 54L66 66M66 54L44 66'),
+ melt:()=>pot('#8d5a3b')+flame,
+ pan:()=>pot('#fff1c9')+flame+spoon,
+ boil:()=>pot('#a9d8f5')+flame+rc(48,24,24,20,'#d7dde2')+dots('#fff',[[38,30],[82,28],[86,18]],3),
+ water:()=>pt('M14 40Q18 80 60 80Q102 80 106 40Z','#a9d8f5')+pt('M34 24H86L80 60H40Z','#ffe9a8')+pt('M50 18q-6-8 0-14M68 18q-6-8 0-14'),
+ soak:()=>bowl('#cfeaff')+dots('#c98b55',[[46,45],[60,42],[73,47]],6),
+ peel:()=>el(40,52,15,24,'#f4dcc0')+el(80,52,15,24,'#b9804d'),
+ chop:()=>rc(12,66,96,14,'#d9b38c')+dots('#c8965a',[[30,60],[44,62],[52,56],[62,62],[36,54]],5)+pt('M62 20L102 40L96 50L60 36Z','#dfe6ea'),
+ grate:()=>pt('M44 10H76L86 78H34Z','#cfd8dc')+dots(INK,[[52,30],[68,30],[50,46],[60,46],[70,46],[48,62],[60,62],[72,62]],2)+dots('#ffd966',[[94,70],[100,78],[90,80]],3),
+ cut:()=>plate+rc(26,62,68,14,'#f2c879')+rc(26,40,68,14,'#f2c879')+pt('M8 58H92L104 52','#dfe6ea')+rc(92,54,20,8,'#8d5a3b'),
+ trim:()=>plate+rc(34,54,52,22,'#f2c879')+pt('M34 30V76M86 30V76')+dots('#d9a35c',[[18,72],[104,70],[100,78],[24,78]],3),
+ crumbs:()=>bowl('#fff')+dots('#d9a35c',[[40,44],[50,40],[60,46],[70,41],[80,45],[55,36],[66,35]],5),
+ hollow:()=>rc(22,30,76,48,'#e8b866',8)+rc(36,30,48,30,'#fff1c9',8),
+ fill:()=>rc(22,30,76,48,'#e8b866',8)+rc(36,30,48,30,'#fff',8)+dots('#ffe25c',[[46,42],[60,48],[72,40]],6)+spoon,
+ pour:()=>pt('M14 20L52 8L58 30L22 42Z','#8ec5d6')+pt('M55 24Q70 30 66 62','none')+rc(30,62,70,18,'#9aa4ad')+el(65,64,28,4,'#f7dfa6'),
+ zebra:()=>rc(14,16,92,70,'#9aa4ad',35)+[[34,'#f7dfa6'],[27,'#8d5a3b'],[20,'#f7dfa6'],[13,'#8d5a3b'],[6,'#f7dfa6']].map(([r,f])=>el(60,51,r*1.25,r,f)).join(''),
+ spread:()=>plate+rc(24,60,72,18,'#f2c879')+rc(24,52,72,9,'#fff')+pt('M70 50L108 24L112 30L76 54Z','#dfe6ea'),
+ stack:()=>plate+layers(4),
+ flip:()=>plate+layers(2)+rc(26,26,68,9,'#f2c879')+pt('M20 30C8 4 60-4 74 14M74 14l-10-1M74 14l-1-10'),
+ pipe:()=>pt('M30 6L70 26L52 50Z','#f6dca0')+tray(dots('#f6dca0',[[30,62],[52,62],[74,62],[94,62]],8)),
+ cream:()=>tray(dots('#d99a4e',[[34,56],[86,56]],14))+pt('M58 4L84 14L66 36Z','#fff')+pt('M66 36Q50 44 40 52'),
+ dome:()=>pt('M20 34Q24 82 60 82Q96 82 100 34Z','#8ec5d6')+pt('M28 36Q32 74 60 74Q88 74 92 36Z','#fff')+el(60,35,32,6,'#fff'),
+ wrap:()=>rc(12,72,96,8,'#d9b38c')+rc(20,46,80,24,'#f6dca0',12)+dots('#e8475f',[[34,58],[50,58],[66,58],[82,58]],5),
+ rose:()=>[[60,30],[82,48],[72,72],[48,72],[38,48]].map(([x,y])=>el(x,y,17,15,'#f7b6c2')).join('')+el(60,52,15,14,'#ee8fa3')+pt('M55 52q5-8 10 0q-3 8-9 3'),
+ sprinkle:()=>plate+rc(28,48,64,30,'#fff6e0')+dots('#b9804d',[[40,18],[55,28],[68,14],[78,30],[50,40],[70,40],[36,36]],3),
+ choco:()=>plate+rc(28,46,64,32,'#fff6e0')+pt('M34 46L46 60L56 46L68 60L78 46L90 56')+pt('M34 30Q60 12 86 30')+rc(78,8,22,14,'#6b3f26')
+};
+// Tayyor tort ko'rinishi: {s:shakl, c:biskvit, f:krem, t:sepma}
+var cakeArt=function(a){
+ const c=a.c||'#f2c879', f=a.f||'#fff6e0', t=a.t||c;
+ const sp=(pts)=>dots(t,pts,2.5);
+ const S={
+  round:()=>plate+rc(24,38,72,40,f,6)+pt('M24 52H96M24 65H96')+el(60,38,36,11,f)+sp([[40,36],[52,42],[62,33],[72,40],[82,36],[32,72],[46,74],[60,73],[76,74],[90,71]]),
+  pyramid:()=>plate+pt('M16 78L60 12L104 78Z',f)+[[1,54,66],[2,42,56],[3,30,45],[4,18,34],[5,6,23]].map(()=>'').join('')+dots('#e8c58c',[[30,70],[45,70],[60,70],[75,70],[90,70],[38,57],[53,57],[68,57],[83,57],[45,44],[60,44],[75,44],[53,31],[68,31],[60,19]],5)+sp([[40,62],[55,50],[65,38],[78,64],[52,64]]),
+  dome:()=>plate+pt('M22 77Q24 20 60 20Q96 20 98 77Z',f)+sp([[40,45],[55,32],[70,38],[80,56],[48,62],[64,54],[34,68],[72,68],[60,70]]),
+  house:()=>plate+rc(32,46,56,32,f,2)+pt('M24 48L60 14L96 48Z',f)+rc(52,58,16,20,'#c98b55')+sp([[42,56],[78,56],[60,32],[46,40],[74,40]]),
+  log:()=>plate+pt('M16 77Q16 40 40 40H86Q104 40 104 77Z',f)+pt('M30 44l12 30M50 40l14 34M72 40l14 34').replace('fill="none"',`fill="none" style="stroke:#6b3f26;stroke-width:4"`),
+  balls:()=>plate+dots(c,[[30,68],[52,68],[74,68],[92,68],[41,50],[63,50],[82,50],[52,32],[72,32],[62,16]],12)+pt('M20 62Q40 30 60 44T98 60M42 30Q60 16 80 36').replace('fill="none"',`fill="none" style="stroke:#6b3f26;stroke-width:3"`),
+  zebra:()=>plate+rc(24,32,72,46,'#f7dfa6',8)+pt('M24 44q12 10 24 0t24 0t24 0M24 58q12 10 24 0t24 0t24 0').replace('fill="none"',`fill="none" style="stroke:#8d5a3b;stroke-width:6"`),
+  rose:()=>SCENE.rose(),
+  flower:()=>S.round()+[[60,26],[48,33],[72,33],[52,22],[68,22]].map(([x,y])=>el(x,y,8,6,'#ff9a2e')).join('')+el(60,30,6,5,'#ffd54a')
+ };
+ return svg(S[a.s]());
+};
+const stepArt=tag=>SCENE[tag]?svg(SCENE[tag]()):'';
+// Salatlar uchun rasmlar
+Object.assign(ING,{
+ kartoshka:()=>el(46,54,24,19,'#d9a86c')+el(78,58,18,15,'#c99558')+dots(INK,[[40,50],[52,60],[80,55]],1.5),
+ sabzi:()=>pt('M28 70L78 32L92 50Z','#ff8c2e')+pt('M84 38L96 18M84 38L106 30M84 38L88 14'),
+ noxat:()=>bowl('#fff')+dots('#77b255',[[38,43],[50,40],[62,45],[74,40],[84,45],[56,36],[70,34]],5),
+ mayonez:()=>rc(42,26,36,56,'#fff6cf',10)+rc(50,10,20,16,'#e06666')+rc(42,44,36,20,'#ffd966',0),
+ kokat:()=>pt('M60 82V40M60 62L40 40M60 54L82 32')+[[60,32],[38,36],[84,28],[46,22],[74,16]].map(([x,y])=>el(x,y,11,9,'#77b255')).join(''),
+ lagmon:()=>bowl('#fff1c9')+pt('M30 44q10-12 20 0t20 0t20 0M36 38q10-10 20 0t20 0'),
+ pomidor:()=>el(60,52,29,27,'#e8483f')+pt('M48 28L60 34L72 28L66 20L60 30L54 20Z','#77b255'),
+ bodring:()=>pt('M24 62Q18 42 40 36L88 30Q104 32 98 48Q92 58 72 64L40 72Q28 74 24 62Z','#6aa84f')+dots('#b6d7a8',[[42,52],[60,48],[78,44]]),
+ sosiska:()=>rc(22,30,76,17,'#d9715a',9)+rc(26,56,76,17,'#d9715a',9),
+ jigar:()=>pt('M20 42Q40 18 78 28Q108 38 96 56Q76 58 68 72Q40 86 24 66Z','#8e3b3b'),
+ murch:()=>jar('#666','#444'),
+ piyoz:()=>pt('M60 24Q96 44 88 62Q80 82 60 82Q40 82 32 62Q24 44 60 24Z','#e8b45c')+pt('M60 24Q45 55 60 82M60 24Q75 55 60 82M60 24L58 10'),
+ baqlajon:()=>pt('M76 26Q104 40 90 62Q70 90 36 76Q22 66 34 56Q58 54 62 34Z','#6a3d8f')+pt('M62 34L78 16L86 34L76 30Z','#77b255'),
+ gosht:()=>pt('M24 50Q34 24 70 30Q104 36 96 60Q86 80 52 74Q20 70 24 50Z','#d9534f')+el(70,52,12,9,'#fff'),
+ moy:()=>rc(44,28,32,54,'#ffd54a',8)+rc(52,10,16,18,'#eef6f8')
+});
+MATCH.unshift(['kartoshka','kartoshka'],['sabzi','sabzi'],['no‘xat','noxat'],['mayonez','mayonez'],['ko‘kat','kokat'],['tezpishar','lagmon'],['pomidor','pomidor'],['bodring','bodring'],['sosiska','sosiska'],['jigar','jigar'],['murch','murch'],['piyoz','piyoz'],['baqlajon','baqlajon'],['go‘sht','gosht'],['o‘simlik','moy']);
+const cubes=(a)=>a.map(([x,y,f])=>rc(x,y,11,11,f,2)).join('');
+const MIXED=[[34,34,'#ff8c2e'],[47,28,'#f6dca0'],[60,33,'#77b255'],[73,29,'#fff'],[42,42,'#fff'],[56,43,'#ff8c2e'],[70,41,'#f6dca0'],[80,38,'#77b255']];
+const knife=pt('M62 14L104 34L98 46L60 30Z','#dfe6ea');
+const board=rc(10,70,100,10,'#d9b38c');
+Object.assign(SCENE,{
+ dice:()=>board+cubes([[24,57,'#ff8c2e'],[40,57,'#f6dca0'],[56,57,'#fff'],[32,44,'#f6dca0'],[74,57,'#ff8c2e']])+knife,
+ slices:()=>board+dots('#e8483f',[[28,60],[46,60]],9)+dots('#ff8c2e',[[64,60],[80,60]],9)+dots('#b6d7a8',[[96,60]],9)+knife,
+ fry:()=>pt('M20 44H92L84 64H28Z','#555')+pt('M92 48L116 40')+dots('#b9804d',[[36,42],[50,40],[64,43],[76,40]],6)+flame,
+ salad:()=>bowl('#f6f0d0')+cubes(MIXED)+spoon,
+ mayo:()=>bowl('#f6f0d0')+cubes(MIXED.slice(4))+pt('M52 6H74L68 26H58Z','#fff6cf')+pt('M63 26q-8 8 0 14'),
+ plate:()=>plate+cubes(MIXED.map(([x,y,f])=>[x,y+30,f])),
+ tower:()=>plate+pt('M34 77L42 30Q60 18 78 30L86 77Z','#fff1c9')+cubes([[46,38,'#e8483f'],[64,46,'#77b255'],[50,58,'#d9715a'],[68,64,'#e8483f']])+pt('M22 34C8 6 62-4 72 14M72 14l-10-1M72 14l-1-10')
+});
+const cakeOnly=cakeArt;
+cakeArt=a=>a.s==='salad'?svg(SCENE[a.k]()):cakeOnly(a);
+Object.assign(ING,{
+ karam:()=>el(60,52,32,30,'#b7d98a')+pt('M60 82Q30 60 40 28M60 82Q92 62 82 30M60 82V26'),
+ sarimsoq:()=>pt('M60 20Q62 34 78 42Q96 62 74 74Q60 80 46 74Q24 62 42 42Q58 34 60 20Z','#f6f0ea')+pt('M60 36V77'),
+ bulgor:()=>pt('M38 34Q60 22 84 34Q96 50 82 76Q70 84 60 76Q50 84 38 76Q24 50 38 34Z','#f2b21f')+pt('M60 30Q58 18 70 12')
+});
+MATCH.unshift(['karam','karam'],['sarimsoq','sarimsoq'],['bulg‘or','bulgor']);
+const onTray=()=>rc(10,28,100,54,'#cfd8dc')+[[30,44],[60,44],[90,44],[30,66],[60,66],[90,66]].map(([x,y])=>el(x,y,13,9,'#6a3d8f')+el(x,y,8,5,'#f2e2b0')).join('');
+Object.assign(SCENE,{
+ straw:()=>board+['#ff8c2e','#b7d98a','#ff8c2e','#b7d98a','#ff8c2e','#b7d98a'].map((c,i)=>rc(20+i*9,52+(i%2)*5,5,18,c,2)).join('')+knife,
+ knead2:()=>bowl('#dcecc0')+pt('M30 14Q38 34 52 40L60 30Q48 22 44 8Z','#f4c9a5')+pt('M90 14Q82 34 68 40L60 30Q72 22 76 8Z','#f4c9a5'),
+ tray:onTray,
+ cheese:()=>onTray()+dots('#ffd54a',[[28,42],[40,56],[58,44],[72,60],[88,46],[50,68],[96,68]],4),
+ spread_m:()=>onTray()+pt('M82 8L108 4L96 30Z','#fff6cf')+pt('M96 30Q70 44 84 56T48 60'),
+ foil:()=>rc(10,56,100,26,'#cfd8dc')+pt('M14 60Q40 24 60 40T106 60Z','#e3e9ee')
+});
+const eggRing=(x,y)=>el(x,y,11,11,'#6a3d8f')+el(x,y,7,7,'#f2e2b0');
+Object.assign(SCENE,{
+ eslice:()=>board+[30,48,66,84].map(x=>eggRing(x,64)).join('')+knife,
+ efry:()=>pt('M22 46H94L86 70H30Z','#555')+pt('M94 48L116 40')+[36,58,80].map(x=>eggRing(x,44)).join('')+pt('M50 92Q40 80 52 74Q54 82 60 68Q66 82 70 78Q82 92 62 94Z','#ff9a2e')
+});
+// Shirinliklar uchun rasmlar
+Object.assign(ING,{
+ xamirturush:()=>jar('#d9b38c','#8a6a4a'), yogurt:()=>pt('M36 30H84L76 80H44Z','#fff')+rc(32,22,56,10,'#e8475f')+rc(46,46,28,16,'#f7b6c2'),
+ olma:()=>pt('M60 34Q90 20 92 52Q88 84 60 78Q32 84 28 52Q30 20 60 34Z','#e8483f')+pt('M60 34Q58 20 68 14'),
+ rang:()=>jar('#ff9a2e','#77b255'), vafli:()=>rc(26,28,68,46,'#e0a95c')+pt('M43 28V74M60 28V74M77 28V74M26 43H94M26 59H94'),
+ pudra:()=>sack('PUDRA')
+});
+MATCH.unshift(['xamirturush','xamirturush'],['yogurt','yogurt'],['olma','olma'],['oziq-ovqat','rang'],['xil oziq','rang'],['vafli','vafli'],['shakar pudra','pudra'],['qatiq','kefir'],['moy','moy'],['qulupnay','murabbo'],['o‘rik','murabbo']);
+const many=(f,pts=[[34,66],[60,68],[86,66],[47,50],[73,50]])=>plate+pts.map(f).join('');
+const cookie=([x,y],c='#d9a35c')=>el(x,y,14,11,c)+dots('#8d5a3b',[[x-5,y-2],[x+4,y+3],[x+3,y-4]],1.5);
+const ban=([x,y])=>pt(`M${x-14} ${y-8}Q${x} ${y+16} ${x+16} ${y-10}Q${x} ${y+2} ${x-14} ${y-8}Z`,'#f2c14e');
+const ball=(c,d)=>([x,y])=>el(x,y,13,13,c)+dots(d,[[x-5,y-4],[x+4,y+2],[x-2,y+6],[x+6,y-6]],1.5);
+const tri=([x,y])=>pt(`M${x-14} ${y+9}L${x} ${y-13}L${x+14} ${y+9}Z`,'#e0a95c');
+Object.assign(SCENE,{
+ f_cookies:()=>many(p=>cookie(p)),
+ f_medovik:()=>plate+layers(4,'#c8803c','#fff6e0')+dots('#c8803c',[[40,20],[55,17],[70,21],[82,18]],3),
+ f_paxlava:()=>many(([x,y])=>pt(`M${x} ${y-12}L${x+15} ${y}L${x} ${y+12}L${x-15} ${y}Z`,'#e0a95c')+dots('#8d5a3b',[[x,y]],4)),
+ f_banana:()=>many(ban),
+ f_pie:()=>plate+pt('M18 76L20 46Q60 24 100 46L102 76Z','#e8b866')+pt('M30 50q10 14 20 0t20 0t20 0').replace('fill="none"','fill="none" style="stroke:#8d5a3b;stroke-width:6"'),
+ f_flowers:()=>many(([x,y])=>[[0,-8],[8,-2],[5,7],[-5,7],[-8,-2]].map(([a,b])=>el(x+a,y+b,7,7,'#f2c879')).join('')+dots('#6b2f4a',[[x,y]],4)),
+ f_raffaello:()=>many(ball('#fff','#e8c58c')),
+ f_peach:()=>many(([x,y])=>el(x,y,13,13,'#ffc93c')+pt(`M${x} ${y-13}A13 13 0 0 1 ${x} ${y+13}Z`,'#ef6a5a')+el(x+3,y-15,6,3,'#77b255')),
+ f_cupcake:()=>plate+[30,60,90].map(x=>pt(`M${x-14} 52L${x-10} 76H${x+10}L${x+14} 52Z`,'#8ec5d6')+el(x,50,15,11,'#e8b866')+el(x,46,6,5,'#f59b23')).join(''),
+ f_sandwich:()=>plate+rc(24,60,72,17,'#f2c879')+rc(24,52,72,8,'#d9455f')+rc(24,35,72,17,'#f2c879'),
+ f_hedgehog:()=>many(([x,y])=>el(x,y,14,12,'#c9955c')+dots('#6b3f26',[[x-7,y-4],[x,y-8],[x+7,y-3],[x-3,y+2],[x+5,y+5]],2),[[34,65],[64,65],[92,65],[48,44],[78,44]]),
+ f_swirl:()=>many(([x,y])=>el(x,y,14,14,'#f7dfa6')+pt(`M${x} ${y}q5-4 5 2q-2 8-10 3q-5-9 5-13q13-2 11 10`)),
+ f_squares:()=>plate+[26,50,74].map(x=>rc(x,58,20,18,'#b97a3c')+rc(x,52,20,7,'#fff6e0')+rc(x,40,20,12,'#b97a3c')).join(''),
+ f_pastry:()=>plate+[34,62,90].map(x=>rc(x-12,54,24,23,'#fff6e0')+dots('#d9a35c',[[x-6,66],[x+5,70],[x,60]],2)+el(x,48,9,8,'#f7b6c2')).join(''),
+ f_buttons:()=>many(([x,y])=>el(x,y,14,13,'#f2c879')+dots(INK,[[x-4,y],[x+4,y]],2)),
+ f_bun:()=>many(([x,y])=>el(x,y,16,12,'#d9913f')+pt(`M${x-8} ${y-4}q8 6 16 0`)+dots('#fff',[[x-4,y-6],[x+5,y-5]],2),[[36,64],[84,64],[60,46]]),
+ f_triangles:()=>many(tri),
+ f_meringue:()=>many(([x,y])=>el(x,y+3,14,9,'#8d5a3b')+pt(`M${x-11} ${y}Q${x-6} ${y-14} ${x} ${y-9}Q${x+6} ${y-18} ${x+11} ${y}Z`,'#fff6cf')),
+ f_truffle:()=>many(ball('#7a4a2a','#fff')),
+ f_strawberry:()=>many(p=>tri(p)+el(p[0],p[1]+1,7,6,'#fff')+el(p[0],p[1],4,4,'#d9455f')),
+ f_chocnut:()=>many(([x,y])=>el(x,y,13,13,'#d9a35c')+pt(`M${x-13} ${y}Q${x-12} ${y-14} ${x} ${y-13}Q${x+13} ${y-12} ${x+13} ${y}q-6 6-9-1q-5 9-9 0q-4 6-8 1Z`,'#6b3f26')),
+ f_cream:()=>bowl('#fff')+SCENE.rose().replace(/#f7b6c2|#ee8fa3/g,'#fff6cf'),
+ dip:()=>bowl('#8d5a3b')+el(60,26,16,13,'#d9a35c')+pt('M60 6V14M60 40V46'),
+ brush:()=>tray(el(46,60,18,10,'#e0a95c')+el(84,60,18,10,'#e0a95c'))+pt('M96 8L70 36','none')+pt('M70 36L56 46L66 52L76 42Z','#ffd75e'),
+ banana:()=>rc(12,72,96,8,'#d9b38c')+ban([40,56])+ban([78,60]),
+ rise:()=>bowl('#f6dca0')+pt('M28 44Q30 12 60 14Q90 12 92 44Z','#f6dca0')+dots('#fff',[[48,30],[64,24],[76,34]],3),
+ color:()=>bowl('#ef6a5a')+pt('M60 45Q22 46 22 45Q28 62 60 58Z','#ffc93c')+el(60,28,14,14,'#f2c879'),
+ button:()=>rc(12,72,96,8,'#d9b38c')+el(60,52,26,20,'#f6dca0')+dots(INK,[[52,52],[68,52]],3)+rc(68,8,10,30,'#6fa8dc'),
+ pinch:()=>bowl('#fffdf2')+pt('M40 8Q50 30 58 30L68 22Q56 18 54 4Z','#f4c9a5')+dots('#fff',[[60,36],[64,42],[56,40]],2),
+ tray_c:()=>tray([30,56,82].map(x=>ban([x,58])).join(''))
+});
+MATCH.unshift(['sirka','sirka']);
+const BASE=[
+ {
+  "id": "b1",
+  "name": "Mahroviy tort",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "round",
+   "c": "#e8b866",
+   "t": "#8d5a3b"
+  },
+  "ing": "14 dona tuxum\n4 stakan shakar (2 stakani kremga)\n2 stakan un\n3 osh qoshiq kakao (ikkinchi biskvitga)\n2 osh qoshiq suv (taxminiy)\n1 bonka qaymoq",
+  "steps": "whisk|7 dona tuxum oqini ko‘pirtiring.\nmix|1 stakan shakar, tuxum sarig‘i, 1 stakan un va suvni qo‘shib aralashtiring.\noven|Romashka shaklidagi qolipda pishiring: 180°C, 30–35 daqiqa (taxminiy).\nmixc|Ikkinchi biskvitni ham shunday tayyorlang, unga 3 qoshiq kakao qo‘shing.\noven|Ikkinchi biskvitni ham pishiring.\nwhisk|Krem: qaymoqni 2 stakan shakar bilan krem holiga kelguncha ko‘pirtiring.\ncut|Biskvitlarning orasini kesing.\ncrumbs|Kesganda chiqqan uvoqlarni oling.\nspread|Orasiga qaymoqli krem surting.\nsprinkle|Usti va yonlariga ham krem surtib, uvoq seping.",
+  "note": "Daftarda un yonida «sov» yozilgan, suv deb olindi."
+ },
+ {
+  "id": "b2",
+  "name": "«Afg‘on» Napoleon",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "round",
+   "t": "#c8965a"
+  },
+  "ing": "4 stakan un\n310 g sariyog‘ (xamirga)\n6 dona tuxum sarig‘i\n1 stakan smetana\n1 choy qoshiq soda\n6 dona tuxum oqi (bezega)\n1.5 stakan shakar\n1 stakan yong‘oq (taxminiy)\n2 bonka quyultirilgan sut\n450 g sariyog‘ (kremga)",
+  "steps": "boil|Quyultirilgan sutning 1 bonkasini 2–3 soat qaynating. DIQQAT: bonka doim suv ostida tursin, aks holda yorilishi mumkin. Ochishdan oldin to‘liq sovuting.\ngrate|310 g sariyog‘ni qirg‘ichdan o‘tkazing.\nknead|Un va soda bilan uvalang.\nwhisky|6 dona tuxum sarig‘ini ko‘pirtiring.\nknead|1 stakan smetana qo‘shib xamir qoring.\nwhisk|Beze: 6 dona oqni 1,5 stakan shakar bilan ko‘pirtiring.\nchop|Ko‘pirtirish oxirida yong‘oq qo‘shing. Yong‘oq qancha ko‘p bo‘lsa, shuncha mazali.\nballs|Xamirni 6–7 bo‘lakka bo‘ling.\nspread|Har birini yoyib, ustiga beze surting.\noven|Gaz pechida pishiring: 170°C, 20–25 daqiqa (taxminiy). Bitta qatlam bezesiz pishiriladi.\ntrim|Sovugach, hammasini bir xil kattalikda kesing.\ncrumbs|Kesilgan uvoqlarni maydalang.\nwhisk|Krem: yumshatilgan 450 g sariyog‘ni ikkala sut (qaynatilgan va qaynatilmagan) bilan ko‘pirtiring.\nspread|Bezesiz qatlamni laganga qo‘yib, krem surting.\nflip|Bezeli qatlamlarni bezesi pastga qaratib to‘ntarib tering, har biriga krem surting.\nsprinkle|Usti va chetlariga krem surtib, uvoq seping. Xohlasangiz bezak qo‘shing."
+ },
+ {
+  "id": "b3",
+  "name": "«Piramida»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "pyramid",
+   "t": "#fff"
+  },
+  "ing": "420 g un\n2 choy qoshiq yumshatgich\n200 g margarin\n200 g qaymoq (taxminiy)\n300 g marmelad (taxminiy)\n250 g sariyog‘\n1 bonka quyultirilgan sut (taxminiy)\n50 g kokos qirindisi (taxminiy)",
+  "steps": "knead|Un, yumshatgich va margarinni uqalang.\nknead|Qaymoq qo‘shib xamir qoring.\nchill|40 daqiqa muzlatgichga qo‘ying.\nballs|Xamirni 15 ta zuvalachaga bo‘ling.\nroll|Har birini yoying.\nwrap|To‘rtburchak to‘g‘ralgan marmeladni ichiga solib, o‘rama qiling.\noven|170°C gaz pechida yarim soat pishiring.\nwhisk|250 g sariyog‘ni quyultirilgan sut bilan aralashtirib krem tayyorlang.\nstack|Trubochkalarni 5, 4, 3, 2, 1 qilib yonma-yon tering, har qavatga krem surting.\nsprinkle|Ustiga kokos qirindisi seping."
+ },
+ {
+  "id": "b4",
+  "name": "«Birinchi qor»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "dome",
+   "t": "#cfe8f5",
+   "f": "#fff"
+  },
+  "ing": "100 g sariyog‘\n50 g shakar\n100 g un\n150 g kokos qirindisi (50 g xamirga, 100 g bezakka)\n1.5 bonka quyultirilgan sut (yarmi kremga, 1 tasi surtishga)\n1 bonka kokos suti\n200 g pishloq\n10 g jelatin\n100 g bodom\n1 paket vanilin\n250 ml qaymoq",
+  "steps": "mix|Sariyog‘ va shakarni aralashtiring.\nknead|Un qo‘shib qoring, oxirida 50 g kokos qirindisini aralashtirib elastik xamir qiling.\nchill|Plyonkaga o‘rab, yarim soat sovutgichga qo‘ying.\nroll|Xamirni doira shaklida yoying.\noven|180–200°C da 15 daqiqa, och qo‘ng‘ir bo‘lguncha pishiring.\nsoak|Bodomni qaynoq suvda bo‘ktiring.\npeel|Po‘stini barmoq bilan artib tashlang.\nchop|Quruq tovada ozgina qovurib, yirik maydalang.\nsoak|10 g jelatinni 10 qoshiq suvga ivitib qo‘ying.\ndome|Gumbazsimon chuqur idishga plyonka to‘shang. Og‘ziga biskvit sig‘sin.\nwhisk|Yarim bonka quyultirilgan sut, pishloq va kokos sutini ko‘pirtiring, vanilin qo‘shib kremsimon bo‘lguncha davom eting.\nwhisk|Suyuqroq qaymoqni alohida ko‘pirtiring.\nmelt|Jelatinni olovda sal isiting va kremga oz-ozdan qo‘shib aralashtiring.\nmix|Ko‘pirtirilgan qaymoq va bodomni qo‘shing.\ndome|Kremni idishga soling va sovutgichda qotiring.\nflip|Qotgan krem ustiga doira biskvitni qo‘yib, patnisga to‘ntaring va plyonkani oling.\nsprinkle|Cho‘tka bilan quyultirilgan sut surtib, kokos seping."
+ },
+ {
+  "id": "b5",
+  "name": "«Uycha»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "house",
+   "t": "#f59b23"
+  },
+  "ing": "120 g sariyog‘\n2 stakan shakar (1 stakani kremga)\n3 dona tuxum\n1.25 stakan un\n1 chimdim soda\n1 paket vanilin\n3 osh qoshiq limon sharbati\n60 g quritilgan o‘rik\n60 g mayiz\n15 g apelsin po‘stlog‘i\n450 g qaymoq\n2 dona banan",
+  "steps": "water|Sariyog‘, vanilin va 1 stakan shakarni idishga solib, idishni issiq suvga botiring.\nwhisky|Bir tusli massa bo‘lguncha ko‘pirtiring.\nmix|3 ta tuxumni bittalab qo‘shing, so‘ng soda va un soling.\ngrate|O‘rik va apelsin po‘stini qirg‘ichdan o‘tkazib qo‘shing.\nknead|Mayiz va limon sharbatini solib xamir qoring.\noven|Chuqur to‘rtburchak keks qolipida 2 ta keks pishiring: 180°C, 35–40 daqiqa (taxminiy).\nhollow|Bittasining ichini o‘yib oling.\nwhisk|Qaymoq, 1 stakan shakar va vanilindan krem tayyorlang.\nfill|Kremga to‘g‘ralgan banan qo‘shib, o‘yilgan biskvitni to‘ldiring.\nstack|Biskvitlarni uycha shakliga keltiring.\nspread|Hamma tomoniga krem surting."
+ },
+ {
+  "id": "b6",
+  "name": "«Kayfiyat»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "round",
+   "c": "#8d5a3b",
+   "t": "#6b3f26"
+  },
+  "ing": "3 dona tuxum\n300 g shakar (100 g kremga)\n2 osh qoshiq eritilgan sariyog‘\n0.5 choy qoshiq soda\n600 g qaymoq (400 g kremga, taxminiy)\n3 osh qoshiq kakao\n400 g un\n100 g shokolad (taxminiy)",
+  "steps": "whisk|Tuxumni 200 g shakar bilan ko‘pirtiring.\nmix|Eritilgan sariyog‘ qo‘shing.\nmix|Sodani 200 g qaymoqqa aralashtirib soling.\nmixc|Kakao va unni qo‘shing.\noven|3 ta yog‘langan qolipga bo‘lib, 220°C da 20–25 daqiqa pishiring.\nwhisk|400 g qaymoqni 100 g shakar bilan yaxshilab ko‘pirtiring.\nspread|Qavatlar, yon va ustiga krem surting.\ngrate|Shokoladni qirg‘ichdan o‘tkazing.\nsprinkle|Ustiga shokolad seping."
+ },
+ {
+  "id": "b7",
+  "name": "«Yubiley»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "round",
+   "c": "#8d5a3b",
+   "t": "#e8475f"
+  },
+  "ing": "4 dona tuxum\n1 stakan un\n2 stakan shakar (1 stakani kremga)\n1 chimdim soda\n2 osh qoshiq kakao (taxminiy)\n1 paket vanilin\n300 g qaymoq\n600 g tvorog\n200 g qulupnay murabbosi (taxminiy)",
+  "steps": "whisk|Tuxum va shakarni ko‘pirtiring, un, soda va vanilin qo‘shing.\nmixc|Xamirning yarmiga kakao qo‘shing: biri oq, biri qora bo‘ladi.\noven|2 ta biskvit pishiring: 180°C, 25–30 daqiqa (taxminiy).\ncut|Biskvitlarning orasini kesing.\nwhisk|Qaymoqni 1 stakan shakar bilan quyuq bo‘lguncha ko‘pirtiring.\nmix|600 g tvorog qo‘shing.\nstack|Krem surtib, oq va qora qatlamlarni navbat bilan tering.\nspread|Qulupnay murabbosi ham soling."
+ },
+ {
+  "id": "b8",
+  "name": "«Napoleon»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "round",
+   "c": "#e8b866",
+   "t": "#c8965a"
+  },
+  "ing": "300 g un\n200 g smetana\n250 g margarin\n1 stakan maydalangan yong‘oq\n200 g sariyog‘\n1 bonka quyultirilgan sut (taxminiy)\n1 paket vanilin",
+  "steps": "grate|Muzlagan margarinni unga botirib, qirg‘ichdan o‘tkazing.\nknead|Smetana qo‘shib xamir qoring.\nballs|Xamirni 8 ta zuvalachaga bo‘ling.\nroll|Bir xil kattalikda yupqa yoying.\noven|200°C da 5–8 daqiqa pishiring (taxminiy).\nwhisk|Yumshatilgan sariyog‘ni ko‘pirtiring, sut va vanilin qo‘shib krem bo‘lguncha davom eting.\nstack|Qatlamlar orasiga krem surting.\nsprinkle|Ustiga yong‘oq seping."
+ },
+ {
+  "id": "b9",
+  "name": "«Kiev»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "round",
+   "t": "#c8965a",
+   "f": "#e9c9a8"
+  },
+  "ing": "4 dona tuxum oqi (bezega)\n530 g shakar (200 g beze, 180 g xamir, 150 g krem)\n1 stakan yong‘oq\n150 g sariyog‘ (xamirga)\n300 g un (taxminiy)\n0.5 choy qoshiq soda (taxminiy)\n2 dona tuxum sarig‘i\n1 osh qoshiq limon sharbati (taxminiy)\n2 osh qoshiq smetana (taxminiy)\n500 ml sut\n4 osh qoshiq un (kremga)\n1 osh qoshiq kraxmal\n100 g shokolad\n375 g sariyog‘ (kremga)",
+  "steps": "whisk|Beze: 4 oqni 200 g shakar bilan mustahkam ko‘pik bo‘lguncha ko‘pirtiring.\nchop|Maydalangan yong‘oqni aralashtiring.\noven|Qog‘oz ustida bitta butun qatlam qilib, 100–120°C da quriting: 1,5–2 soat (taxminiy).\nknead|Sovuq 150 g sariyog‘ni un va soda bilan aralashtiring.\nwhisky|2 ta sariqni 180 g shakar va limon sharbati bilan ezib aralashtiring.\nknead|Ozroq smetana solib xamir qoring va 2 ga bo‘ling.\noven|200°C da 7–10 daqiqa pishiring.\npan|Sutning 250 ml ini qaynating.\nwhisk|Qolgan 250 ml sutni un va kraxmal bilan ko‘pirtiring.\npan|Qaynayotgan sutga qo‘shib, bo‘tqasimon bo‘lguncha aralashtirib qaynating.\nmelt|Olovdan olib shokolad qo‘shing va sovuting (usti qotmasin).\nwhisk|Sariyog‘ni 150 g shakar bilan ko‘pirtiring, xohlasangiz vanilin qo‘shing.\nwhisk|Sovigan massa bilan birlashtirib, momiq holga keltiring.\nstack|Biskvitlarga krem surtib ustma-ust qo‘ying.\nflip|Ustiga bezeni joylang.\nspread|Beze usti va chetlariga krem surtib bezang."
+ },
+ {
+  "id": "b10",
+  "name": "«Muraveyli»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "balls",
+   "c": "#d99a4e"
+  },
+  "ing": "1 stakan suv\n1 stakan margarin\n1 stakan un\n4 dona tuxum\n400 g qaymoq (taxminiy)\n1 stakan shakar\n3 osh qoshiq kakao (glazurga, taxminiy)\n3 osh qoshiq shakar (glazurga, taxminiy)\n3 osh qoshiq sut (glazurga, taxminiy)\n30 g sariyog‘ (glazurga, taxminiy)",
+  "steps": "pan|Kastryulkada suvni qaynating, margarin solib yana qaynating.\nmix|Olovdan olib, unni solib aralashtiring.\npan|Yana olovga qo‘yib, idishdan oson ajraladigan bir massa bo‘lguncha aralashtiring.\nwhisky|Iliq bo‘lguncha sovutib, tuxumni bittalab qo‘shib silliq xamir qiling.\npipe|Qog‘oz to‘shalib un sepilgan listga kichkina sharchalar tushiring.\noven|200°C da 25–30 daqiqa pishiring (taxminiy).\nwhisk|Qaymoq va shakardan krem tayyorlang.\ncream|Sharchalar ichiga krem soling.\nmelt|Kakao, shakar, sut va sariyog‘dan glazur tayyorlang.\nchoco|Tarelkaga tepa qilib tering va ustidan ingichka glazur yuriting."
+ },
+ {
+  "id": "b11",
+  "name": "«Oqqayin»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "log",
+   "f": "#fffaf0"
+  },
+  "ing": "3 dona tuxum\n2 osh qoshiq suyultirilgan asal\n1 piyola shakar\n4 stakan un\n1 chimdim soda\n500 ml smetana\n0.5 stakan shakar (kremga)\n250 g tvorog\n1 paket vanilin\n50 g shokolad (taxminiy)",
+  "steps": "whisk|Tuxum, asal va shakarni aralashtiring.\nknead|Un (3–5 stakan) va soda qo‘shib, qo‘lga yopishmaydigan xamir qoring.\nballs|Xamirni 3 bo‘lakka bo‘ling.\nroll|Un sepilgan listda 5 mm qalinlikda to‘rtburchak yoying.\nstrips|1–1,5 sm tasmalarga kesib, orasini sal oching.\noven|220°C da 5–7 daqiqa pishiring.\ntrim|Issiqligida kerakli o‘lchamga keltiring.\nwhisk|Smetana va shakarni aralashtiring, shakar erigach tvorog va vanilin qo‘shib ko‘pirtiring (tvorogsiz ham bo‘ladi).\nspread|Patnisga plyonka to‘shab, yupqa krem surting.\nstack|Tasmalarni va kremni navbat bilan tering, usti va chetiga krem surting.\nwrap|Plyonkani qayirib, g‘o‘la shaklini bering.\nchill|Kamida 8 soat sovutgichga qo‘ying.\nchoco|Plyonkani olib, eritilgan shokolad bilan chiziqlar chizing."
+ },
+ {
+  "id": "b12",
+  "name": "«Medovik»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "round",
+   "c": "#c9863f",
+   "t": "#6b3f26"
+  },
+  "ing": "4 dona tuxum\n2 stakan shakar\n100 g sariyog‘\n3 osh qoshiq asal (taxminiy)\n0.5 choy qoshiq so‘ndirilgan soda\n550 g un (taxminiy)\n600 g qaymoq (taxminiy)\n1 stakan shakar (kremga, taxminiy)\n50 g shokolad (taxminiy)",
+  "steps": "mix|Tuxumni shakar bilan aralashtiring.\nwater|Sariyog‘, asal va soda solib, bug‘da malla rangga kirguncha aralashtiring.\nknead|Un solib yumshoq xamir qoring.\nballs|10 ta zuvalachaga bo‘ling.\nroll|Bittalab yoying.\noven|190°C da har birini 4–6 daqiqa pishiring (taxminiy).\nwhisk|Qaymoq va shakardan krem tayyorlang.\nstack|Qatlamlar orasiga krem surting.\nsprinkle|Kesilgan uvoqlarni chetlariga seping.\nchoco|Ustiga shokoladdan to‘r chizing."
+ },
+ {
+  "id": "b13",
+  "name": "«Tryufel»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "round",
+   "c": "#6b3f26",
+   "f": "#8d5a3b",
+   "t": "#3f2415"
+  },
+  "ing": "3 osh qoshiq kakao\n3 osh qoshiq qaynoq suv\n6 osh qoshiq un\n3 osh qoshiq kraxmal\n1 chimdim soda\n6 dona tuxum\n1 chimdim tuz\n1 stakan shakar\n0.5 stakan suv (sharbatga)\n2 osh qoshiq shakar (sharbatga)\n2 osh qoshiq limon sharbati\n2 stakan suyuqroq qaymoq\n200 g qora shokolad",
+  "steps": "mixc|Kakaoni qaynoq suvda ivitib qo‘ying.\nsift|Un, kraxmal va sodani elang.\nwhisk|Tuxum oqini tuz va 0,5 stakan shakar bilan ko‘pirtiring.\nwhisky|Sariqlarini 0,5 stakan shakar bilan oqargunicha ko‘pirtiring.\nwhiskc|Kakaoni, keyin unni qo‘shing.\nmixc|Oqlarni oz-ozdan qo‘shib, ohista aralashtiring.\ncircle|Qog‘ozga diametri 20 sm doira chizing.\npour|Doiraga yarim stakan xamir yoying.\noven|180°C da 5–8 daqiqa pishiring. Qolgan xamirni ham shunday pishiring, sovugach qog‘ozini oling.\npan|Sharbat: suvni qaynatib, shakar va limon sharbati qo‘shib sovuting.\nmelt|Qaymoqni olovga qo‘yib, shokoladni eriting va yaxshilab sovuting.\nwhiskc|Mustahkam ko‘pik bo‘lguncha ko‘pirtiring.\nspread|Biskvitlarni sharbat bilan namlab, krem surting.\nstack|Ustma-ust tering, usti va chetiga krem surting.\nsprinkle|Shokolad qirindisi seping."
+ },
+ {
+  "id": "b14",
+  "name": "«Zebra»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "zebra"
+  },
+  "ing": "4 dona tuxum\n0.5 osh qoshiq soda\n1.5 stakan shakar\n0.5 stakan qaymoq\n0.5 stakan kefir\n150 g margarin\n2 stakan un\n2 osh qoshiq kakao",
+  "steps": "whisk|Tuxum, shakar, qaymoq, kefir, margarin va sodani aralashtiring.\nmix|Quyuqlashguncha un (1–2 stakan) qo‘shing.\nmixc|Xamirni 2 ga bo‘lib, birini kakaoli qiling.\nzebra|Yog‘lanib qog‘oz to‘shalgan qolipga 1 qoshiq kakaoli, 1 qoshiq kakaosiz xamir solib boring.\noven|Pechda pishiring: 180°C, 40–50 daqiqa (taxminiy)."
+ },
+ {
+  "id": "b15",
+  "name": "Biskvitli atirgul",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "rose"
+  },
+  "ing": "3 dona tuxum\n0.5 stakan shakar\n0.5 stakan un\n100 g sariyog‘",
+  "steps": "whisk|Tuxumni shakar bilan ko‘pirtiring.\nwhisky|Yumshatilgan sariyog‘ qo‘shib yana ko‘pirtiring.\nmix|Un qo‘shib kremsimon xamir qiling.\ncircle|Qoshiq bilan qolip yoki tovaga doirachalar qiling. Bitta atirgulga 6–7 doira kerak.\noven|180°C, 3–5 daqiqa (taxminiy). Chetlari qizarsa darrov oling, juda tez pishadi.\nrose|Issiqligida qayirib gulbarg qiling va birini ikkinchisiga o‘rab yopishtiring. Sovib qolsa sinishi mumkin."
+ },
+ {
+  "id": "b16",
+  "name": "«Qora shahzoda»",
+  "cat": "Tortlar",
+  "portions": 1,
+  "art": {
+   "s": "flower",
+   "c": "#8d5a3b",
+   "t": "#6b3f26"
+  },
+  "ing": "100 g margarin\n2 bonka quyultirilgan sut (1 tasi kremga, taxminiy)\n1 stakan un\n1 chimdim soda\n2 osh qoshiq kakao\n50 g mayiz\n50 g yong‘oq\n400 g sariyog‘\n0.5 stakan sut\n1 paket vanilin\n50 g shokolad (taxminiy)\n2 dona mandarin (taxminiy)",
+  "steps": "melt|Margarinni eritib sovuting.\nmix|Quyultirilgan sutni qo‘shing.\nknead|Un va soda solib xamir qoring.\nballs|3 bo‘lakka bo‘ling: biriga kakao, biriga mayiz, biriga yong‘oq qo‘shing.\noven|Har birini alohida pishiring: 180°C, 20–25 daqiqa (taxminiy).\nwhisk|Sariyog‘, quyultirilgan sut, sut va vanilinni krem bo‘lguncha ko‘pirtiring.\nstack|Kakaoli, ustiga mayizli, keyin yong‘oqli biskvitni krem surtib tering.\nspread|Usti va yonlariga krem surting.\nsprinkle|Qirilgan shokolad seping.\nrose|Mandarin tiliklarini gul shaklida tering.\nchill|Sovutgichga qo‘ying."
+ },
+ {
+  "id": "b17",
+  "name": "Olivye salati",
+  "cat": "Salatlar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "salad"
+  },
+  "ing": "2 dona kartoshka\n2 dona sabzi\n2 dona tuxum\n1 bonka no‘xat (taxminiy)\n150 g mayonez (taxminiy)\n1 chimdim tuz\n1 bog‘ ko‘kat",
+  "steps": "boil|Kartoshka, sabzi va tuxumni qaynatib pishiring, so‘ng sovuting.\ndice|Ularni kubik shaklida to‘g‘rang.\nsalad|No‘xat solib yaxshilab aralashtiring.\nmayo|Ko‘kat, tuz va mayonez qo‘shib yana aralashtiring."
+ },
+ {
+  "id": "b18",
+  "name": "Minora salati",
+  "cat": "Salatlar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "tower"
+  },
+  "ing": "1 paket tezpishar lag‘mon\n4 dona tuxum\n2 dona pomidor (taxminiy)\n2 dona bodring (taxminiy)\n5 dona sosiska\n1 chimdim tuz\n150 g mayonez (taxminiy)",
+  "steps": "water|Lag‘monni ziravorlarisiz idishga solib, ustidan qaynoq suv quying va 5–10 daqiqa dimlang.\nsift|Chovliga solib suvini oqizing.\nboil|4 ta tuxumni qaynatib pishiring va sovuting.\ndice|Lag‘mon, tuxum, pomidor va bodringni mayda to‘g‘rang.\nmayo|Ta’bga qarab tuz va mayonez qo‘shib aralashtiring.\nboil|5–6 ta sosiskani qaynating.\nslices|Sosiskalarni to‘g‘rab salatga qo‘shing.\ndome|Chuqur idishga soling.\nchill|Yarim soat sovutgichga qo‘ying.\ntower|Patnisga to‘ntaring."
+ },
+ {
+  "id": "b19",
+  "name": "Jigar salati",
+  "cat": "Salatlar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "plate"
+  },
+  "ing": "200 g jigar\n1 dona bodring\n1 dona pomidor\n1 dona sabzi\n1 dona tuxum\n1 dona piyoz\n1 chimdim tuz\n1 chimdim murch\n2 osh qoshiq o‘simlik yog‘i (taxminiy)",
+  "steps": "boil|Tuxumni qaynatib sovuting.\nslices|Bodringni to‘g‘rang, pomidor va sabzini parrak qilib kesing.\ndice|Tuxumni kubik shaklida to‘g‘rang.\ndice|Jigarni uzunchoq qilib to‘g‘rang. Xom jigar uchun alohida taxta va pichoq ishlating.\nfry|Piyozni chala qovuring.\nfry|Jigarni solib, ichida qizil joyi qolmaguncha to‘liq pishiring.\nmix|Tuz va murch soling, sovuting.\nsalad|Hamma masalliqni aralashtiring.\nplate|Likopchaga soling."
+ },
+ {
+  "id": "b20",
+  "name": "Baqlajonli salat",
+  "cat": "Salatlar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "salad"
+  },
+  "ing": "5 dona kichik baqlajon (taxminiy)\n300 g go‘sht (taxminiy)\n2 dona piyoz (taxminiy)\n2 dona pomidor (taxminiy)\n1 dona bodring (taxminiy)\n100 ml o‘simlik yog‘i (taxminiy)\n1 chimdim tuz\n1 chimdim murch\n1 bog‘ ko‘kat",
+  "steps": "eslice|Baqlajonlarni 4–5 bo‘lakka bo‘ling.\nfry|Qizigan yog‘da qovurib oling.\ndice|Go‘sht va piyozni to‘g‘rang.\nfry|Boshqa idishda qizigan yog‘ga birma-bir solib, go‘sht to‘liq pishguncha qovuring.\nfry|Ozroq pomidor qo‘shing.\ndice|Ustidan bodringni to‘g‘rab soling.\npan|Ustiga baqlajonni solib dimlab qo‘ying.\nplate|Tuz, murch va ko‘kat qo‘shing."
+ },
+ {
+  "id": "b21",
+  "name": "Karam salati",
+  "cat": "Salatlar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "salad"
+  },
+  "ing": "1 dona karam\n4 dona sabzi\n3 dona bodring\n1 chimdim tuz\n1 chimdim murch\n1 bog‘ ko‘kat",
+  "steps": "straw|Karamni tozalab yuving va somoncha qilib to‘g‘rang.\nstraw|3–4 dona sabzini ham shunday to‘g‘rang.\nknead2|Tuz qo‘shib g‘ijimlang, karam yumshasin.\ndice|2–3 dona bodringni to‘g‘rab soling.\nsalad|Ko‘kat, murch va tuz qo‘shib aralashtiring."
+ },
+ {
+  "id": "b22",
+  "name": "Baqlajon salati",
+  "cat": "Salatlar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "salad"
+  },
+  "ing": "3 dona baqlajon\n2 dona tuxum\n1 dona kartoshka\n2 dona pomidor (taxminiy)\n100 ml o‘simlik yog‘i (taxminiy)\n1 chimdim tuz\n1 chimdim murch",
+  "steps": "eslice|Baqlajonni aylana shaklida to‘g‘rang.\nwhisky|2 ta tuxumni tuz bilan atalang.\nefry|Baqlajonni tuxumga belab, qizigan yog‘da ikki tomonini qizartirib qovuring.\nstraw|Kartoshkani somoncha qilib to‘g‘rang.\nfry|Kartoshkani qizartirib qovuring.\neslice|Qovurilgan baqlajonni uzunasiga kesing.\nstraw|Pomidorni uzunchoq qilib to‘g‘rang.\nsalad|Hammasini soling, eng oxirida kartoshkani qo‘shing.\nplate|Aralashtirib, tuz va murch seping."
+ },
+ {
+  "id": "b23",
+  "name": "Qalampirli salat",
+  "cat": "Salatlar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "salad"
+  },
+  "ing": "2 dona bulg‘or qalampiri\n1 dona baqlajon\n2 dona bodring\n1 dona pomidor\n2 dona sarimsoq bo‘lagi (taxminiy)\n50 ml o‘simlik yog‘i (taxminiy)\n1 chimdim tuz\n1 bog‘ ko‘kat",
+  "steps": "straw|Qalampirni somoncha qilib to‘g‘rang.\nfry|Yog‘da qovuring.\nstraw|Baqlajonni ham shunday to‘g‘rang.\nfry|Uni ham qovuring.\nstraw|Boshqa idishga bodring va pomidorni somoncha qilib to‘g‘rang.\ndice|Sarimsoq va ko‘katlarni to‘g‘rab soling.\nsalad|Ustiga qovurilgan qalampir va baqlajonni soling.\nplate|Tuz solib dasturxonga torting."
+ },
+ {
+  "id": "b24",
+  "name": "Baqlajonli issiq salat",
+  "cat": "Salatlar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "tray"
+  },
+  "ing": "3 dona baqlajon (taxminiy)\n100 g pishloq\n50 g mayonez (taxminiy)\n2 dona sarimsoq bo‘lagi (taxminiy)\n1 dona pomidor\n50 ml o‘simlik yog‘i (taxminiy)\n1 bog‘ ko‘kat",
+  "steps": "eslice|Baqlajonni parrak qilib to‘g‘rang.\nefry|Yog‘da qovurib oling.\ntray|Zarqog‘oz to‘shalgan listga tering.\ngrate|50 g pishloqni qirg‘ichdan o‘tkazing.\ncheese|Pishloqni baqlajon ustiga tering.\nspread_m|Yupqa qilib mayonez surting.\ndice|Sarimsoqni maydalab seping, ko‘kat ham seping.\nslices|Pomidorni parrak qilib ustiga joylang.\ncheese|Qolgan 50 g pishloqni seping.\nfoil|Zarqog‘oz bilan o‘rab yoping.\noven|180°C da 15 daqiqa pishiring va issiqligida dasturxonga torting."
+ },
+ {
+  "id": "b25",
+  "name": "Asalli pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_cookies"
+  },
+  "ing": "200 g margarin\n4 stakan un\n1 stakan shakar\n3 dona tuxum\n1 piyola sut\n1 choy qoshiq yumshatgich (taxminiy)\n2 osh qoshiq asal (taxminiy)\n1 chimdim oziq-ovqat rangi",
+  "steps": "whisk|Idishda tuxum, shakar, sut va asalni aralashtiring.\ngrate|Alohida idishda margarinni qirg‘ichdan o‘tkazib uvalang.\nmix|Ustiga tayyorlangan aralashmani soling.\nsift|Yumshatgichni un bilan aralashtirib, elab soling.\nknead|Un qo‘shib xamir qoring.\nchill|Xamirni 3–4 bo‘lakka bo‘lib, 30 daqiqa muzlatgichga qo‘ying.\ncircle|Yoyib, shakllar kesib oling.\noven|Qizigan duxovkada 230°C da pishiring, tez qizarib ketishidan ehtiyot bo‘ling.\nsprinkle|Shakarga rang aralashtirib, ustiga seping.",
+  "note": "Masalliqlar ro‘yxatida asal yozilmagan, nomiga qarab qo‘shildi."
+ },
+ {
+  "id": "b26",
+  "name": "Medovik",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_medovik"
+  },
+  "ing": "3 piyola shakar (1 piyolasi kremga)\n200 g margarin\n200 g asal\n4 dona tuxum\n1 kg un\n0.5 litr sut\n2 choy qoshiq soda\n1 choy qoshiq yumshatgich (taxminiy)\n2 osh qoshiq un (kremga)",
+  "steps": "pan|Qozonda asal va sodani qizarguncha qaynating.\nmelt|Margarinni qo‘shib pishiring.\npan|2 piyola shakar soling, eriguncha pishiring.\nboil|Yarim piyola sut quying. Ko‘pirganda olovdan oling.\nwhisk|Alohida idishda tuxumni chaqib, tayyorlangan aralashmani oz-ozdan qo‘shing.\nknead|Yumshatgichli un solib, qo‘lga yopishmaydigan xamir qoring.\nchill|Xamirni muzlatgichda qotiring.\nroll|Qatlamlarga bo‘lib yoying.\noven|Qatlamlarni pishiring: 180°C, 5–7 daqiqa (taxminiy).\ntrim|Chetlarini tekislab kesing.\npan|Malokasi: qolgan sutga 1 piyola shakar va 2 qoshiq unni aralashtirib, quyulguncha kovlab pishiring.\nspread|Qatlamlar orasiga krem surting.\nsprinkle|Kesilgan chetlarini uvalab, ustiga seping.",
+  "note": "Sut o‘rniga 0,5 litr qaymoq ham ishlatish mumkin."
+ },
+ {
+  "id": "b27",
+  "name": "Paxlava",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_paxlava"
+  },
+  "ing": "2 stakan qatiq\n3 osh qoshiq qaymoq\n0.5 choy qoshiq soda\n200 g sariyog‘\n5 dona tuxum\n5 stakan un (taxminiy)\n1 stakan shakar (taxminiy)\n1 stakan yong‘oq (taxminiy)\n0.5 stakan mayiz (taxminiy)",
+  "steps": "grate|Qatiq, qaymoq va sodaga sariyog‘ni qirg‘ichdan o‘tkazib soling.\nmix|4 ta tuxum sarig‘ini qo‘shing, oqlarini krem uchun olib qo‘ying.\nknead|Un solib yumshoq xamir qoring.\nballs|Katta, o‘rtacha va kichik zuvalalarga bo‘ling.\nchill|40 daqiqa muzlatgichga qo‘ying.\nwhisk|Tuxum oqlarini shakar bilan ko‘pirtirib, krem qiling.\noven|Kichik xamirni yoyib pishiring.\nspread|O‘rtacha xamirni yoyib, krem surting, yong‘oq va mayiz seping.\nstack|O‘rtasiga pishgan xamirni qo‘yib, yana krem surting, mayiz va yong‘oq seping.\nwrap|Katta xamirni yoyib, ustini yopib biriktiring.\nbrush|Ustiga 1 ta tuxum sarig‘ini surting.\ncut|Bo‘laklab kesing.\noven|150°C da pishiring."
+ },
+ {
+  "id": "b28",
+  "name": "Banan pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_banana"
+  },
+  "ing": "250 g sariyog‘\n3 stakan un\n2 stakan qaymoq\n5 dona tuxum sarig‘i\n5 dona tuxum oqi (ichiga)\n1.5 stakan shakar (ichiga)\n1 stakan yong‘oq (taxminiy)\n1 bonka quyultirilgan sut (taxminiy)\n200 g vafli (taxminiy)",
+  "steps": "grate|Sariyog‘ni unga botirib, qirg‘ichdan o‘tkazing.\nmix|Qaymoq solib yaxshilab aralashtiring.\nwhisky|Tuxum sarig‘ini bittalab qo‘shing.\nknead|Xamir qorib, tindirib qo‘ying.\nballs|Kichkina sharchalar qiling.\nwhisk|Ichiga: oqlarni ko‘pirtirib, shakar va yong‘oq qo‘shing.\nbanana|Sharchani uzunchoq yoyib, ichlik soling va banan shakliga keltiring.\noven|Duxovkada pishiring: 180°C, 20–25 daqiqa (taxminiy).\ndip|Pishgach, quyultirilgan sutga botiring.\ncrumbs|Qirg‘ichdan o‘tkazilgan vafliga belang."
+ },
+ {
+  "id": "b29",
+  "name": "Kakaoli pirog",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_pie"
+  },
+  "ing": "4 dona tuxum\n1 stakan shakar\n50 g margarin\n0.5 stakan qatiq\n0.5 choy qoshiq soda\n1 stakan un\n3 osh qoshiq kakao",
+  "steps": "whisk|Tuxumni shakar bilan ko‘pirtiring.\nmelt|Margarinni eritib soling.\nmix|Qatiqqa soda aralashtirib qo‘shing.\nsift|Un soling.\nmixc|Xamirni 2 ga bo‘lib, biriga kakao qo‘shing.\nzebra|Patnisga ikki xil xamirdan bir qoshiqdan navbatma-navbat soling.\noven|Duxovkada 45 daqiqa pishiring: 180°C (taxminiy).\nsprinkle|Pishgach, ustiga pudra seping."
+ },
+ {
+  "id": "b30",
+  "name": "Mayonezli pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_flowers"
+  },
+  "ing": "250 g margarin\n220 g shakar\n250 g mayonez\n4 stakan un (taxminiy)\n0.5 stakan mayiz (taxminiy)",
+  "steps": "mix|Xona haroratida yumshagan margarinni shakar bilan aralashtiring.\nmix|Mayonez soling.\nknead|Un qo‘shib xamir qoring.\nroll|Xamirni 0,5 sm qalinlikda yoying.\ncircle|Gulli qolipda kesing.\nballs|O‘rtasiga mayiz qo‘ying.\noven|Duxovkada pishiring: 180°C, 15–20 daqiqa (taxminiy)."
+ },
+ {
+  "id": "b31",
+  "name": "Rafaello pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_raffaello"
+  },
+  "ing": "10 dona tuxum\n200 g sariyog‘\n3 stakan un (taxminiy)\n1 stakan yong‘oq (taxminiy)\n150 g sut\n1 stakan shakar\n2 osh qoshiq kakao\n50 g sariyog‘ (shokoladga)\n100 g kokos qirindisi (taxminiy)",
+  "steps": "boil|Tuxumlarni qattiq qaynatib, sarig‘ini oling.\nmix|Sarig‘ini vilka bilan ezing.\nmelt|Sariyog‘ni eritib, ustiga sarig‘ini soling.\nknead|Un solib yumshoq xamir qoring.\nballs|Yong‘oqdan kichik zuvalachalar qiling.\nwrap|Kaftda yoyib, ichiga yong‘oq soling va yumaloqlang.\noven|Duxovkada 30–40 daqiqa pishiring, so‘ng sovuting.\npan|Shokolad: sutga shakar va kakao solib, quyuqlashguncha qaynating.\nmelt|Gazdan olib, 50 g sariyog‘ soling.\ndip|Pecheneni issiq shokoladga botiring.\ncrumbs|Kokos qirindisiga belang."
+ },
+ {
+  "id": "b32",
+  "name": "Shaftoli pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_peach"
+  },
+  "ing": "250 g margarin\n1 stakan shakar\n2 dona tuxum\n2 dona tuxum sarig‘i\n0.5 choy qoshiq soda\n3 stakan un (taxminiy)\n1 bonka quyultirilgan sut (taxminiy)\n2 xil oziq-ovqat rangi: sariq va qizil\n0.5 stakan shakar (belash uchun, taxminiy)",
+  "steps": "melt|Margarinni eriting.\nmix|Shakar solib aralashtiring.\nwhisky|Tuxum, sarig‘i va soda qo‘shing.\nknead|Un solib yumshoq xamir qoring.\nballs|Yong‘oqdek zuvalachalar qilib tering.\noven|Qizigan duxovkada pishiring: 180°C (taxminiy).\nfill|Ichiga quyultirilgan sut solib, ikkitasini biriktiring va biroz turing.\ncolor|Yarmini sariq, yarmini qizil rangli suvga botirib oling.\nsprinkle|Shakarga belang."
+ },
+ {
+  "id": "b33",
+  "name": "«Quyoshjon» keksi",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_cupcake"
+  },
+  "ing": "120 g sariyog‘\n180 g shakar\n2 dona tuxum\n80 ml sut\n250 g un\n1 bonka o‘rik murabbosi",
+  "steps": "mix|Sariyog‘ va shakarni aralashtiring.\nwhisky|Aralashtirish davomida tuxumlarni soling.\npour|Sut qo‘shib xamir tayyorlang.\nsift|Un qo‘shib aralashtiring.\npour|Xamirni keks qoliplariga soling.\nrose|Har birining o‘rtasiga yarimtadan o‘rik qo‘yib, sal bosing.\noven|180°C da taxminan 40 daqiqa pishiring."
+ },
+ {
+  "id": "b34",
+  "name": "Mayonezli pirog",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_sandwich"
+  },
+  "ing": "2 dona tuxum\n200 g shakar\n200 g mayonez\n5 osh qoshiq un\n0.5 choy qoshiq soda\n1 choy qoshiq sirka (taxminiy)\n1 bonka murabbo (taxminiy)",
+  "steps": "whisk|Tuxumni shakar bilan shakar eriguncha ko‘pirtiring.\nmix|Mayonez qo‘shib yaxshilab aralashtiring.\nmix|Sirkada so‘ndirilgan sodani soling.\nsift|Un soling, xamir smetana quyuqligida bo‘lsin.\npour|Xamirni qolipga soling.\noven|180°C da 20–30 daqiqa pishiring.\ncut|Tayyor korjni ip bilan ko‘ndalangiga ikkiga bo‘ling.\nspread|Ichki tomonlariga murabbo surib biriktiring."
+ },
+ {
+  "id": "b35",
+  "name": "Tvorogli pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_banana"
+  },
+  "ing": "200 g sariyog‘\n0.5 piyola qaymoq\n2 dona tuxum sarig‘i\n1 chimdim soda\n3 stakan un (taxminiy)\n250 g tvorog (taxminiy)\n2 dona tuxum oqi\n0.5 stakan shakar\n2 osh qoshiq un (ichiga)\n50 g shakar pudrasi (taxminiy)",
+  "steps": "melt|Sariyog‘ni eriting.\nmix|Qaymoq, tuxum sarig‘i va sodani qo‘shing.\nknead|Un solib xamir qoring.\nballs|Yong‘oq shaklida zuvalachalar qiling.\nwhisk|Ichiga: tuxum oqini shakar bilan krem holiga kelguncha ko‘pirtiring.\nmix|Tvorog va 2 qoshiq un qo‘shib yaxshilab aralashtiring.\nbanana|Xamirni yoyib, ichlik soling va banan shakliga keltiring.\noven|Duxovkada pishiring: 180°C (taxminiy).\nsprinkle|Issiqligida pudra seping."
+ },
+ {
+  "id": "b36",
+  "name": "«Yojik» pirojniy",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_hedgehog"
+  },
+  "ing": "8 dona tuxum (taxminiy)\n2 stakan shakar (taxminiy)\n2 stakan un (taxminiy)\n2 osh qoshiq kakao (taxminiy)\n1 stakan suv (sirop, taxminiy)\n0.5 stakan shakar (sirop, taxminiy)\n500 g qaymoq (krem, taxminiy)",
+  "steps": "oven|To‘rtburchak listda 2 ta biskvit pishiring: biri oq, biri kakaoli.\ncircle|Biskvitlarni kichkina qolipchalarda kesib oling.\npan|Sirop tayyorlang.\nsoak|Har birining orasiga sirop shimdiring.\ngrate|Ortib qolgan biskvitni qirg‘ichdan o‘tkazing.\nspread|Orasiga va ustiga qaymoqli krem surting.\nsprinkle|Usti va yonlariga uvoq sepib chiqing.",
+  "note": "Daftarda miqdorlar yozilmagan, hammasi taxminiy."
+ },
+ {
+  "id": "b37",
+  "name": "«Zebra» pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_swirl"
+  },
+  "ing": "4 dona tuxum\n1 stakan shakar\n400 g margarin\n1 chimdim soda\n3 osh qoshiq kakao\n5 stakan un (taxminiy)",
+  "steps": "whisk|Tuxumni shakar bilan ko‘pirtiring.\nmelt|Eritilgan margarin va sodani soling.\nmixc|Masalliqni 2 ga bo‘lib, bir qismiga kakao qo‘shing.\nknead|Ikkala qismga un solib xamir qoring va tindiring.\nroll|Oq va qora xamirni alohida yoying.\nstack|Ustma-ust qo‘ying.\nwrap|Rulet shaklida o‘rang.\ncut|Kesing.\noven|Issiq duxovkada pishiring: 180°C (taxminiy)."
+ },
+ {
+  "id": "b38",
+  "name": "Asalli pirog",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_squares"
+  },
+  "ing": "6 dona tuxum\n2 piyola shakar\n1 piyola asal\n3 piyola un\n250 g margarin\n2.5 choy qoshiq soda\n2 osh qoshiq kakao\n250 g qaymoq (krem)\n1 bonka quyultirilgan sut (krem, taxminiy)",
+  "steps": "whisk|Tuxum va shakarni mikserda ko‘pirtiring.\nmelt|Tovada margarin va asalni eriting.\nboil|Qaynab turganda 1 qoshiq soda soling.\nmix|Tovaga tuxumli masalliqni qo‘shing.\nsift|1,5 qoshiq soda va unni soling.\nmixc|Kakao qo‘shib aralashtiring.\npour|Listni yog‘lab, un sepib, xamirni qoshiqlab soling va yoying.\noven|Duxovkada pishiring: 180°C (taxminiy).\ntrim|Chetlarini kesib to‘g‘rilang.\nwhisk|Krem: qaymoqni quyultirilgan sut bilan ko‘pirtiring.\nspread|Orasiga krem surting.\nsprinkle|Kesilgan bo‘laklarni uvoq qilib sepib chiqing."
+ },
+ {
+  "id": "b39",
+  "name": "Sariyog‘li kremli pirojniylar",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_pastry"
+  },
+  "ing": "9 dona tuxum\n2 stakan shakar\n2 stakan un (taxminiy)\n250 g sariyog‘ (krem)\n1 bonka quyultirilgan sut (krem, taxminiy)",
+  "steps": "whisk|Tuxum oqlarini ko‘pirtiring.\nmix|Shakar, sarig‘i va unni qo‘shing.\npour|Qolipchalarga soling.\noven|Duxovkada pishiring: 180°C (taxminiy).\ncut|Qolipdan olib, ustini kesing.\ncrumbs|Kesilganini uvoq qiling.\nwhisk|Krem: yumshatilgan sariyog‘ va quyultirilgan sutni mikserda ko‘pirtiring.\nspread|Orasiga va chetlariga krem surting.\nsprinkle|Yon tomonlariga uvoq seping.\nrose|Ustiga kremdan gul chiqaring.",
+  "note": "15 ta pirojniy chiqadi."
+ },
+ {
+  "id": "b40",
+  "name": "«Tugmacha» pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_buttons"
+  },
+  "ing": "2 bonka quyultirilgan sut (taxminiy)\n250 g sariyog‘\n1 stakan shakar (taxminiy)\n2 dona tuxum\n1 chimdim tuz\n80 g kraxmal\n1 dona limon\n3 stakan un (taxminiy)\n0.5 choy qoshiq soda\n100 g sariyog‘ (krem, taxminiy)\n50 g kokos qirindisi (taxminiy)",
+  "steps": "boil|1 bonka sutni suvda qaynating. DIQQAT: bonka doim suv ostida tursin, aks holda yorilishi mumkin. Ochishdan oldin to‘liq sovuting.\nmix|Yumshatilgan sariyog‘ni shakar bilan ezing.\nwhisky|2 ta sarig‘ini qo‘shib, oqargancha ko‘pirtiring.\nwhisk|Oqlarini tuz bilan ko‘pik holiga keltiring.\nmix|Sariqli massaga kraxmal qo‘shing.\nmix|Ko‘pikni oz-ozdan qo‘shing.\ngrate|Limon po‘stini qirg‘ichdan o‘tkazib soling.\nknead|Un va soda solib qattiq xamir qoring.\nchill|Yarim soat muzlatgichga qo‘ying.\ncircle|2–3 mm qalinlikda yoyib, stakan bilan doira kesing.\nbutton|Ruchka qopqog‘i bilan o‘rtasiga 2 ta teshikcha qiling.\noven|Listda pishiring: 180°C (taxminiy).\ncream|Quyultirilgan sut va sariyog‘ni ko‘pirtirib, ustiga surting.\nsprinkle|Kokos qirindisi seping."
+ },
+ {
+  "id": "b41",
+  "name": "Bulochka",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_bun"
+  },
+  "ing": "6 piyola sut\n6 osh qoshiq moy\n6 osh qoshiq un (xamirturushga)\n1 osh qoshiq xamirturush\n4 dona tuxum\n2.5 kg un (taxminiy)\n200 g margarin (taxminiy)\n1 stakan yong‘oq yoki mayiz (taxminiy)\n2 stakan shakar (sirop, taxminiy)\n50 g kokos qirindisi (taxminiy)",
+  "steps": "rise|Sutga moy, un va xamirturush solib oshirib qo‘ying.\nwhisky|Tuxum qo‘shib aralashtiring.\nknead|Xamir qoring.\nroll|Zuvala qilib yoying.\ngrate|Margarinni qirg‘ichdan o‘tkazib ustiga soling.\nwrap|Rulet qilib o‘rab, chetlarini berkiting.\nrise|Paketga solib oshiring.\nroll|Oshgan xamirni yana yoying.\nbanana|Uchburchak qilib kesib, yong‘oq yoki mayiz solib o‘rang.\nrise|Yana oshiring.\noven|Duxovkada pishiring: 180°C (taxminiy).\ndip|Siropga botiring.\nsprinkle|Kokos qirindisi seping."
+ },
+ {
+  "id": "b42",
+  "name": "Uchburchak pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_triangles"
+  },
+  "ing": "200 g margarin\n5 piyola un\n1 stakan qatiq\n1 choy qoshiq soda\n4 dona tuxum\n50 g sariyog‘ (ichiga, taxminiy)\n0.5 piyola un (ichiga)\n1 stakan shakar (ichiga)\n1 dona tuxum sarig‘i (ustiga)",
+  "steps": "knead|Margarinni unga uvalang.\nmix|O‘rtasini ochib, sodali qatiq va tuxum soling.\nknead|Yumshoq xamir qoring.\nmelt|Ichiga: sariyog‘ni eriting.\nmix|Un va shakar qo‘shib aralashtiring.\nroll|Xamirni yoyib, ichlikni soling.\nwrap|O‘rang.\nbrush|Ustiga tuxum sarig‘ini surting.\ncut|Uchburchak qilib kesing.\noven|Duxovkada pishiring: 180°C (taxminiy)."
+ },
+ {
+  "id": "b43",
+  "name": "Shokoladli pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_meringue"
+  },
+  "ing": "1.5 stakan un\n100 g shakar\n100 g sariyog‘\n1 dona tuxum\n2 osh qoshiq kakao\n0.5 choy qoshiq soda\n1 chimdim vanilin\n1 dona tuxum oqi (bezega, taxminiy)",
+  "steps": "knead|Sariyog‘ni un bilan aralashtiring.\nmixc|Qolgan masalliqlarni soling.\nballs|Kichik yumaloq shakllar yasang.\nwhisk|Tuxum oqini ko‘pirtiring.\ncream|Pechene ustiga qo‘ying.\nsprinkle|Ustiga shakar seping.\noven|Beze oltin rangga kirguncha pishiring: 180°C (taxminiy)."
+ },
+ {
+  "id": "b44",
+  "name": "«Tryufel» pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_truffle"
+  },
+  "ing": "5 dona tuxum\n400 g margarin\n1 chimdim vanilin\n1 stakan shakar\n2 stakan un\n1 stakan shakar pudrasi\n3 osh qoshiq kakao",
+  "steps": "whisk|Tuxum oqini shakar bilan aralashtiring.\nmix|Boshqa idishda sarig‘ini margarin bilan aralashtiring.\nknead|Ikkalasini qo‘shib, un bilan qattiq xamir qoring.\nballs|Yumaloq sharchalar qilib, ustini chimchilang.\noven|Issiq duxovkada pishiring: 180°C (taxminiy).\nmixc|Pudra va kakaoni aralashtiring.\ncrumbs|Pishgan pecheneni shunga yumalating."
+ },
+ {
+  "id": "b45",
+  "name": "Qulupnayli pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_strawberry"
+  },
+  "ing": "1 stakan un\n1 chimdim tuz\n4 osh qoshiq sariyog‘\n1 dona tuxum\n6 osh qoshiq sut\n200 g qaymoq (krem, taxminiy)\n3 osh qoshiq shakar (krem, taxminiy)\n1 piyola qulupnay murabbosi (taxminiy)",
+  "steps": "knead|Unga tuz va sariyog‘ni aralashtiring.\nwhisk|Tuxumni sut bilan aralashtiring.\nknead|Ikkalasini qo‘shib yumshoq xamir qoring.\nroll|1 sm qalinlikda yoying.\ncircle|Uchburchak shaklida kesing.\nbrush|Yog‘langan listga terib, ustiga sut surting.\noven|200°C da 10 daqiqa pishiring, so‘ng sovuting.\nwhisk|Qaymoqli krem tayyorlang.\nspread|Pechene ustiga krem surting.\nfill|Ustiga qulupnay murabbosi qo‘ying."
+ },
+ {
+  "id": "b46",
+  "name": "Shokoladli yong‘oqchalar",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_chocnut"
+  },
+  "ing": "1 stakan sut\n120 g sariyog‘\n1 chimdim tuz\n1 stakan un\n9 dona tuxum\n1 stakan yong‘oq (taxminiy)\n1 stakan shakar\n3 osh qoshiq suv (taxminiy)\n100 g shokolad (taxminiy)",
+  "steps": "boil|Sutni sariyog‘ va tuz bilan qaynating.\nmix|Hamma unni birdan solib, to‘xtamay aralashtiring.\nwhisky|Olovdan olib, tuxumlarni bittalab qo‘shing.\npipe|Yog‘langan patnisga yong‘oqdek qilib qo‘ying.\noven|30–35 daqiqa pishiring: 180°C (taxminiy).\nchop|Yong‘oqni maydalang.\npan|Shakarni ozroq suv bilan qizdirib, yong‘oqni soling va quyuq grilyaj bo‘lguncha qaynating.\ndip|Pechenelarni shu aralashmaga botiring.\nchoco|Ustidan issiq shokolad quying.",
+  "note": "Tuxumni bittalab qo‘shing: xamir suyulib ketmasin, shakli saqlansa bo‘ldi. 9 tasi ko‘p bo‘lishi mumkin."
+ },
+ {
+  "id": "b47",
+  "name": "Yogurtli keks",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_cupcake"
+  },
+  "ing": "1 dona yogurt\n1 stakan shakar (yogurt idishida o‘lchanadi)\n1 stakan o‘simlik yog‘i (yogurt idishida o‘lchanadi)\n1 chimdim soda\n1 dona olma\n3 stakan un (taxminiy)",
+  "steps": "mix|Yogurtga shakar, o‘simlik yog‘i va sodani qo‘shing.\nsift|Un soling.\ndice|Olmani to‘rtburchak qilib to‘g‘rab qo‘shing.\npour|Yog‘langan kichik qolipchalarga soling.\noven|Pishiring: 180°C, 25–30 daqiqa (taxminiy).",
+  "note": "Daftarda un yozilmagan, taxminiy qo‘shildi."
+ },
+ {
+  "id": "b48",
+  "name": "Yong‘oqli pirog",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_pie"
+  },
+  "ing": "1 kosa qaymoq\n3 dona tuxum\n1 stakan shakar\n0.5 choy qoshiq soda\n1 kosa yong‘oq\n2 stakan un (taxminiy)",
+  "steps": "whisk|Qaymoq, tuxum va shakarni yaxshilab qorishtiring.\nmix|Soda va yong‘oq soling.\nsift|Quyuqroq bo‘lguncha un qo‘shing.\npour|Yog‘langan listga soling.\noven|Pishiring: 180°C, 30–35 daqiqa (taxminiy)."
+ },
+ {
+  "id": "b49",
+  "name": "Bananli rulet pechene",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_banana"
+  },
+  "ing": "200 g sariyog‘\n2 stakan qaymoq\n3 stakan un (taxminiy)\n0.5 stakan mayiz (taxminiy)\n0.5 stakan yong‘oq (taxminiy)\n100 g shakar pudrasi (taxminiy)",
+  "steps": "grate|Sariyog‘ni qirg‘ichdan o‘tkazing.\nmix|Qaymoq soling.\nknead|Un qo‘shib yumshoq xamir qoring.\ncircle|Yoyib, 8 bo‘lakka kesing.\nbanana|Orasiga mayiz va yong‘oq solib o‘rang.\ntray_c|Duxovka listiga tering.\noven|Pishiring: 180°C, 20–25 daqiqa (taxminiy).\ndip|Pishganini shakar pudrasiga botiring."
+ },
+ {
+  "id": "b50",
+  "name": "Sariyog‘li oqsil kremi",
+  "cat": "Shirinliklar",
+  "portions": 1,
+  "art": {
+   "s": "salad",
+   "k": "f_cream"
+  },
+  "ing": "8 dona tuxum oqi\n450 g shakar\n1 chimdim tuz\n600 g sariyog‘",
+  "steps": "water|Oqlar va shakarni idishga solib, qaynayotgan suv bug‘ida aralashtirib turing.\npinch|Shakar erigach, tuz solib, bug‘dan olib sovuting.\nwhisk|Shu orada sariyog‘ni kremsimon qilib ko‘pirtiring.\nwhisk|Sovigan oqlarni yaxshi ko‘pikka aylantiring.\ncream|Ko‘pirtirishni to‘xtatmay, sariyog‘ni kam-kamdan qo‘shing.\nrose|Krem yaltiroq bo‘lguncha davom eting.",
+  "note": "Krem yaxshi chiqishi sariyog‘ning sifatiga bog‘liq."
+ }
+];
+let recipes = [], query = '', cat = '';
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
+const save = r => store.set(r.id, JSON.stringify(r));
+const fail = () => alert('Saqlashda xatolik. Internetni tekshirib, qayta urinib ko‘ring.');
+
+async function load() {
+  const keys = await store.keys();
+  recipes = [];
+  for (const r of BASE) recipes.push({...r, base: true, learned: keys.includes('learn_' + r.id)});
+  for (const k of keys)
+    if (/^r\d+$/.test(k)) recipes.push(JSON.parse(await store.get(k)));
+}
+
+function list() {
+  app.innerHTML = `<h1>🧁 Shirin retseptlar</h1>
+  <input id="q" placeholder="Qidirish..." value="${esc(query)}">
+  <select id="c"><option value="">Barcha bo‘limlar</option>${CATS.map(c => `<option ${c===cat?'selected':''}>${c}</option>`).join('')}</select>
+  <div id="items"></div><button id="add">+ Yangi retsept</button>`;
+  const draw = () => {
+    const found = recipes.filter(r => (!cat || r.cat === cat) && r.name.toLowerCase().includes(query.toLowerCase()));
+    items.innerHTML = found.map(r => `<div class="card" data-id="${r.id}">${r.art ? cakeArt(r.art) : ''}<div><b>${esc(r.name)}</b><div class="hint">${esc(r.cat)}${r.learned ? ' · ✅ O‘rgandim' : ''}</div></div></div>`).join('') || '<p class="hint">Retsept topilmadi.</p>';
+    items.querySelectorAll('.card').forEach(el => el.onclick = () => view(recipes.find(r => r.id === el.dataset.id)));
+  };
+  const items = document.getElementById('items');
+  document.getElementById('q').oninput = e => { query = e.target.value; draw(); };
+  document.getElementById('c').onchange = e => { cat = e.target.value; draw(); };
+  document.getElementById('add').onclick = () => form();
+  draw();
+}
+
+const scale = (line, k) => line.replace(/^\d+([.,]\d+)?/, n => String(Math.round(parseFloat(n.replace(',', '.')) * k * 100) / 100));
+
+function view(r, portions = r.portions) {
+  const k = portions / r.portions;
+  app.innerHTML = `<button class="alt" id="back">← Orqaga</button><h1 style="margin-top:12px">${esc(r.name)}</h1>
+  ${r.art ? `<div class="hero">${cakeArt(r.art)}</div>` : ''}${r.note ? `<p class="hint">${esc(r.note)}</p>` : ''}<div class="row" style="align-items:center"><button class="alt" id="minus">−</button><b>${portions} ${!r.base ? 'porsiya' : r.cat === 'Tortlar' ? 'ta tort uchun' : 'barobar'}</b><button class="alt" id="plus">+</button></div>
+  <h3>Masalliqlar</h3><div class="ing">${lines(r.ing).map(l => `<div>${ingArt(l)}${esc(scale(l, k))}</div>`).join('')}</div>
+  <h3>Tayyorlash</h3>${lines(r.steps).map((s, i) => { const [tag, text] = s.includes('|') ? s.split('|') : ['', s]; return `<label class="step">${stepArt(tag)}<div><input type="checkbox"><span>${i + 1}. ${esc(text)}</span></div></label>`; }).join('')}
+  <div class="row"><button id="learn">${r.learned ? 'Qayta o‘rganaman' : '✅ O‘rgandim'}</button>${r.base ? '' : '<button class="alt" id="edit">Tahrirlash</button><button class="alt" id="del">O‘chirish</button>'}</div>`;
+  const on = (id, f) => document.getElementById(id).onclick = f;
+  on('back', list);
+  on('minus', () => view(r, Math.max(1, portions - 1)));
+  on('plus', () => view(r, portions + 1));
+  async function toggle() { r.learned = !r.learned; try { if (!r.base) await save(r); else if (r.learned) await store.set('learn_' + r.id, '1'); else await store.del('learn_' + r.id); view(r, portions); } catch { r.learned = !r.learned; fail(); } }
+  on('learn', toggle);
+  if (r.base) return;
+  on('edit', () => form(r));
+  on('del', async () => {
+    if (!confirm('Retsept o‘chirilsinmi?')) return;
+    try { await store.del(r.id); recipes = recipes.filter(x => x !== r); list(); } catch { fail(); }
+  });
+}
+
+function form(r) {
+  app.innerHTML = `<h1>${r ? 'Tahrirlash' : 'Yangi retsept'}</h1><form id="f">
+  <input name="name" placeholder="Nomi" required maxlength="80">
+  <select name="cat">${CATS.map(c => `<option>${c}</option>`).join('')}</select>
+  <label>Necha porsiya<input name="portions" type="number" min="1" value="6" required></label>
+  <label>Masalliqlar (har qatorga bittadan, miqdor boshida)<textarea name="ing" placeholder="200 g un" required maxlength="1200"></textarea></label>
+  <label>Tayyorlash bosqichlari (har qatorga bittadan)<textarea name="steps" required maxlength="2500"></textarea></label>
+  <div class="row"><button>Saqlash</button><button type="button" class="alt" id="cancel">Bekor qilish</button></div></form>`;
+  const f = document.getElementById('f');
+  if (r) for (const n of ['name','cat','portions','ing','steps']) f.elements[n].value = r[n];
+  document.getElementById('cancel').onclick = () => r ? view(r) : list();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    const next = {...d, id: r ? r.id : 'r' + Date.now(), portions: Number(d.portions), learned: r ? r.learned : false};
+    if (JSON.stringify(next).length > 4096) return alert('Retsept juda uzun, biroz qisqartiring.');
+    try {
+      await save(next);
+      recipes = recipes.filter(x => x.id !== next.id).concat(next);
+      view(next);
+    } catch { fail(); }
+  };
+}
+
+load().then(list).catch(() => app.textContent = 'Yuklab bo‘lmadi. Ilovani yopib, qayta oching.');
+</script>
+</body>
+</html>
